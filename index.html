@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XMÍDIA - GERENCIAMENTO DE PRODUTOS</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;400;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto Condensed', sans-serif;
+            background: #FFFFFA;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            text-transform: uppercase;
+            font-size: 14px;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                url("data:image/svg+xml,%3Csvg width='100' height='100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M50 10 L90 90 L10 90 Z' fill='rgba(31,81,255,0.02)' /%3E%3C/svg%3E"),
+                url("data:image/svg+xml,%3Csvg width='80' height='80' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='40' cy='40' r='30' fill='rgba(31,81,255,0.015)' /%3E%3C/svg%3E"),
+                url("data:image/svg+xml,%3Csvg width='120' height='120' xmlns='http://www.w3.org/2000/svg'%3E%3Crect x='10' y='10' width='100' height='100' fill='rgba(31,81,255,0.02)' /%3E%3C/svg%3E");
+            background-size: 200px 200px, 150px 150px, 250px 250px;
+            background-position: 0 0, 100px 100px, 50px 150px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            background: #FFFFFA;
+            padding: 12px 40px;
+            box-shadow: 0 2px 10px rgba(31, 81, 255, 0.1);
+            border-bottom: 1px solid rgba(31, 81, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #1F51FF;
+            font-size: 1.8em;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 5px;
+        }
+
+        .nav-tab {
+            padding: 10px 20px;
+            border: none;
+            background: transparent;
+            color: #666;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-bottom: 3px solid transparent;
+        }
+
+        .nav-tab:hover {
+            color: #1F51FF;
+            background: rgba(31, 81, 255, 0.05);
+        }
+
+        .nav-tab.active {
+            color: #1F51FF;
+            border-bottom-color: #1F51FF;
+            background: rgba(31, 81, 255, 0.08);
+        }
+
+        .content {
+            background: #FFFFFA;
+            min-height: calc(100vh - 80px);
+        }
+
+        .tab-content {
+            display: none;
+            padding: 15px 40px;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(31, 81, 255, 0.1);
+        }
+
+        .toolbar-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .toolbar-right {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .sync-info {
+            color: #666;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+
+        .warning-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9em;
+            animation: pulse-warning 2s infinite;
+        }
+
+        @keyframes pulse-warning {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .warning-dot {
+            width: 8px;
+            height: 8px;
+            background: #ef4444;
+            border-radius: 50%;
+        }
+
+        .btn {
+            padding: 10px 24px;
+            border: none;
+            background: #1F51FF;
+            color: #FFFFFA;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 15px rgba(31, 81, 255, 0.3);
+            font-family: 'Roboto Condensed', sans-serif;
+            letter-spacing: 0.3px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(31, 81, 255, 0.4);
+            background: #0D3DD6;
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #4A6FFF;
+            box-shadow: 0 4px 15px rgba(74, 111, 255, 0.3);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 6px 25px rgba(74, 111, 255, 0.4);
+            background: #3659E8;
+        }
+
+        .product-list {
+            width: 100%;
+        }
+
+        .list-header {
+            display: grid;
+            grid-template-columns: 100px 1.2fr 1fr 120px 180px 80px;
+            gap: 15px;
+            padding: 8px 20px;
+            background: #1F51FF;
+            color: #FFFFFA;
+            font-weight: 700;
+            font-size: 1em;
+            letter-spacing: 0.5px;
+        }
+
+        .list-item {
+            display: grid;
+            grid-template-columns: 100px 1.2fr 1fr 120px 180px 80px;
+            gap: 15px;
+            padding: 6px 20px;
+            border-bottom: 1px solid rgba(31, 81, 255, 0.08);
+            transition: all 0.2s ease;
+            align-items: center;
+            font-size: 1em;
+        }
+
+        .list-item:hover {
+            background: rgba(31, 81, 255, 0.02);
+            box-shadow: 0 2px 8px rgba(31, 81, 255, 0.05);
+        }
+
+        .list-item input[type="text"] {
+            border: 1px solid rgba(31, 81, 255, 0.2);
+            padding: 4px 8px;
+            font-size: 1em;
+            font-family: 'Roboto Condensed', sans-serif;
+            transition: all 0.3s;
+            background: #FFFFFA;
+            color: #1F51FF;
+            text-transform: uppercase;
+            width: 100%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-align: left;
+        }
+
+        .list-item input[type="text"]:focus {
+            white-space: normal;
+            overflow: visible;
+            outline: none;
+            border-color: #1F51FF;
+            box-shadow: 0 0 0 3px rgba(31, 81, 255, 0.1);
+        }
+
+        .group-placeholder {
+            display: inline-block;
+            padding: 4px 12px;
+            border: 2px dashed rgba(31, 81, 255, 0.3);
+            border-radius: 20px;
+            color: #1F51FF;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .group-placeholder:hover {
+            background: rgba(31, 81, 255, 0.05);
+            border-color: #1F51FF;
+        }
+
+        .group-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 600;
+            color: #FFFFFA;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .group-badge:hover {
+            opacity: 0.8;
+            transform: scale(1.05);
+        }
+
+        .eye-icon {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .eye-icon.active {
+            fill: #1F51FF;
+            opacity: 1;
+        }
+
+        .eye-icon.inactive {
+            fill: #1F51FF;
+            opacity: 0.3;
+        }
+
+        .eye-icon:hover {
+            transform: scale(1.1);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(31, 81, 255, 0.3);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+            animation: modalFade 0.3s ease;
+        }
+
+        @keyframes modalFade {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: #FFFFFA;
+            padding: 35px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 20px 60px rgba(31, 81, 255, 0.3);
+            animation: modalSlide 0.3s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-content-small {
+            max-width: 350px;
+            padding: 20px;
+        }
+
+        @keyframes modalSlide {
+            from { transform: translateY(-30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-content h2 {
+            color: #1F51FF;
+            margin-bottom: 25px;
+            font-size: 1.6em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #1F51FF;
+            font-weight: 600;
+            font-size: 1.05em;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            max-width: 200px;
+            padding: 12px;
+            border: 1px solid rgba(31, 81, 255, 0.2);
+            font-size: 1em;
+            font-family: 'Roboto Condensed', sans-serif;
+            transition: all 0.3s;
+            background: #FFFFFA;
+            color: #1F51FF;
+            text-transform: uppercase;
+        }
+
+        .form-group input[type="number"] {
+            text-transform: none;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #1F51FF;
+            box-shadow: 0 0 0 3px rgba(31, 81, 255, 0.1);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .logo-upload-area {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+
+        .logo-upload-left {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .logo-preview {
+            width: 250px;
+            height: 250px;
+            border: 2px dashed rgba(31, 81, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(31, 81, 255, 0.02);
+            color: #999;
+            font-size: 0.9em;
+        }
+
+        .logo-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .color-picker {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .color-option {
+            width: 100%;
+            height: 45px;
+            border: 3px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+
+        .color-option.selected {
+            border-color: #1F51FF;
+            transform: scale(1.15);
+        }
+
+        .groups-list {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(31, 81, 255, 0.2);
+        }
+
+        .groups-list h4 {
+            color: #1F51FF;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .group-item {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 16px;
+            margin: 5px;
+            border-radius: 20px;
+            font-weight: 600;
+            border: 3px solid;
+            cursor: move;
+            transition: all 0.3s;
+            position: relative;
+            user-select: none;
+        }
+
+        .group-item:hover {
+            transform: scale(1.05);
+        }
+
+        .group-item.dragging {
+            opacity: 0.5;
+        }
+
+        .group-drag-handle {
+            margin-right: 8px;
+            font-size: 1.2em;
+            color: inherit;
+            opacity: 0.5;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .config-section {
+            margin-bottom: 35px;
+            padding-bottom: 30px;
+            border-bottom: 1px solid rgba(31, 81, 255, 0.1);
+        }
+
+        .config-section:last-child {
+            border-bottom: none;
+        }
+
+        .config-section h3 {
+            color: #1F51FF;
+            font-size: 1.4em;
+            margin-bottom: 20px;
+        }
+
+        .balance-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .balance-btn {
+            flex: 1;
+            max-width: 250px;
+            padding: 20px;
+            background: #FFFFFA;
+            border: 2px solid rgba(31, 81, 255, 0.2);
+            color: #1F51FF;
+            font-size: 1.2em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .balance-btn:hover {
+            border-color: #1F51FF;
+            background: rgba(31, 81, 255, 0.03);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(31, 81, 255, 0.1);
+        }
+
+        .balance-btn.active {
+            background: #1F51FF;
+            color: #FFFFFA;
+            border-color: #1F51FF;
+        }
+
+        .file-path-display {
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            background: rgba(31, 81, 255, 0.03);
+            border: 1px solid rgba(31, 81, 255, 0.2);
+            color: #1F51FF;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1em;
+            max-width: fit-content;
+        }
+
+        .file-path-display:hover {
+            background: rgba(31, 81, 255, 0.05);
+            border-color: #1F51FF;
+        }
+
+        .file-path-display input {
+            display: none;
+        }
+
+        /* TV Display */
+        .tv-fullscreen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 9999;
+            overflow: hidden;
+            padding: 0;
+            margin: 0;
+            background: #FFFFFF;
+        }
+
+        .tv-fullscreen.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tv-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-shrink: 0;
+            position: relative;
+            overflow: visible;
+            padding: 10px 30px 0;
+            height: 100px;
+        }
+
+        .tv-logo {
+            height: 70px;
+            object-fit: contain;
+        }
+
+        .tv-group {
+            font-size: 8em;
+            font-weight: 700;
+            font-style: italic;
+            letter-spacing: -4px;
+            line-height: 0.65;
+            margin-top: -11px;
+        }
+
+        .tv-content {
+            flex: 1;
+            display: flex;
+            align-items: flex-start;
+            justify-content: flex-start;
+            overflow: hidden;
+            padding: 0 30px 20px;
+        }
+
+        .tv-product-list {
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            gap: 0px;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        .tv-product-list.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .tv-product-item {
+            display: grid;
+            grid-template-columns: 350px 2px 1fr;
+            align-items: center;
+            gap: 10px;
+            overflow: hidden;
+        }
+
+        .tv-price {
+            font-weight: 900;
+            text-align: right;
+            line-height: 1;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .tv-separator {
+            width: 10px;
+            justify-self: center;
+            flex-shrink: 0;
+        }
+
+        .tv-name {
+            font-weight: 900;
+            text-align: left;
+            color: #000000;
+            line-height: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        @media (max-width: 1024px) {
+            .list-header, .list-item {
+                grid-template-columns: 80px 1fr 1.3fr 100px 150px 70px;
+                font-size: 0.95em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>XMÍDIA</h1>
+            <div class="nav-tabs">
+                <button class="nav-tab active" onclick="switchTab('produtos', event)">PRODUTOS</button>
+                <button class="nav-tab" onclick="switchTab('tv', event)">VISUALIZAÇÃO TV</button>
+                <button class="nav-tab" onclick="switchTab('config', event)">CONFIGURAÇÕES</button>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- Tab Produtos -->
+            <div id="produtos" class="tab-content active">
+                <div class="toolbar">
+                    <div class="toolbar-left">
+                        <div class="sync-info" id="syncInfo">ÚLTIMA SINCRONIZAÇÃO: --</div>
+                        <div class="warning-badge" id="warningBadge" style="display: none;">
+                            <span class="warning-dot"></span>
+                            EXISTE PRODUTOS SEM GRUPO
+                        </div>
+                    </div>
+                    <div class="toolbar-right">
+                        <button class="btn" onclick="openGroupModal()">+ GRUPO</button>
+                        <button class="btn btn-secondary" onclick="exportPDF()">📄 EXPORTAR PDF</button>
+                    </div>
+                </div>
+
+                <div class="product-list">
+                    <div class="list-header">
+                        <div>CÓDIGO</div>
+                        <div>NOME</div>
+                        <div>NOME TV</div>
+                        <div>PREÇO</div>
+                        <div>GRUPO</div>
+                        <div>EXIBIR</div>
+                    </div>
+                    <div id="productListContainer"></div>
+                </div>
+            </div>
+
+            <!-- Tab Visualização TV -->
+            <div id="tv" class="tab-content">
+                <div style="padding: 40px; text-align: center;">
+                    <button class="btn" onclick="enterFullscreen()" style="font-size: 1.2em; padding: 15px 40px;">
+                        🖥️ ENTRAR EM TELA CHEIA (PRESSIONE ESC PARA SAIR)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab Configurações -->
+            <div id="config" class="tab-content">
+                <div class="config-section">
+                    <h3>IMPORTAÇÃO DE ARQUIVO</h3>
+                    <div class="file-path-display" onclick="document.getElementById('fileInput').click()">
+                        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
+                            <polyline points="13 2 13 9 20 9"></polyline>
+                        </svg>
+                        <span id="filePathText">CLIQUE PARA SELECIONAR ARQUIVO .TXT</span>
+                        <input type="file" id="fileInput" accept=".txt">
+                    </div>
+                </div>
+
+                <div class="config-section">
+                    <h3>TIPO DE BALANÇA</h3>
+                    <div class="balance-buttons">
+                        <button class="balance-btn active" onclick="setBalanceType('toledo', event)">TOLEDO</button>
+                        <button class="balance-btn" onclick="setBalanceType('filizola', event)">FILIZOLA</button>
+                    </div>
+                </div>
+
+                <div class="config-section">
+                    <h3>VISUAL</h3>
+                    <div class="form-group">
+                        <label>CONFIGURAÇÕES DE EXIBIÇÃO</label>
+                        <div class="logo-upload-area">
+                            <div class="logo-upload-left">
+                                <input type="file" id="logoInput" accept="image/*" style="display: none;" onchange="handleLogoUpload(event)">
+                                <button class="btn" onclick="document.getElementById('logoInput').click()">SELECIONAR LOGO</button>
+                                <div class="logo-preview" id="logoPreview">
+                                    <span>PRÉVIA DO LOGO</span>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="form-group">
+                                    <label>TEMPO DE EXIBIÇÃO (SEGUNDOS)</label>
+                                    <input type="number" id="displayTime" value="5" min="1" max="60" onchange="saveVisualConfig()">
+                                </div>
+                                <div class="form-group">
+                                    <label>PRODUTOS POR PÁGINA</label>
+                                    <input type="number" id="productsPerPage" value="4" min="1" max="10" onchange="saveVisualConfig()">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TV Fullscreen -->
+    <div id="tvFullscreen" class="tv-fullscreen">
+        <!-- Conteúdo gerado dinamicamente -->
+    </div>
+
+    <!-- Modal Grupo -->
+    <div id="groupModal" class="modal">
+        <div class="modal-content">
+            <h2 id="groupModalTitle">ADICIONAR GRUPO</h2>
+            <div class="form-group">
+                <label>NOME DO GRUPO</label>
+                <input type="text" id="groupName">
+            </div>
+            <div class="form-group">
+                <label>COR DO GRUPO</label>
+                <div class="color-picker">
+                    <div class="color-option selected" style="background: #1F51FF" data-color="#1F51FF"></div>
+                    <div class="color-option" style="background: #ef4444" data-color="#ef4444"></div>
+                    <div class="color-option" style="background: #10b981" data-color="#10b981"></div>
+                    <div class="color-option" style="background: #f59e0b" data-color="#f59e0b"></div>
+                    <div class="color-option" style="background: #8b5cf6" data-color="#8b5cf6"></div>
+                    <div class="color-option" style="background: #ec4899" data-color="#ec4899"></div>
+                    <div class="color-option" style="background: #06b6d4" data-color="#06b6d4"></div>
+                    <div class="color-option" style="background: #84cc16" data-color="#84cc16"></div>
+                    <div class="color-option" style="background: #f97316" data-color="#f97316"></div>
+                    <div class="color-option" style="background: #14b8a6" data-color="#14b8a6"></div>
+                    <div class="color-option" style="background: #6366f1" data-color="#6366f1"></div>
+                    <div class="color-option" style="background: #a855f7" data-color="#a855f7"></div>
+                </div>
+            </div>
+
+            <div class="groups-list" id="groupsList">
+                <h4>GRUPOS CADASTRADOS</h4>
+                <div id="existingGroups"></div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn" onclick="saveGroup()">SALVAR</button>
+                <button class="btn" id="deleteGroupBtn" style="background: #dc3545; display: none;" onclick="deleteGroup()">EXCLUIR</button>
+                <button class="btn" style="background: #6c757d" onclick="closeGroupModal()">CANCELAR</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Seletor de Grupo -->
+    <div id="groupSelectorModal" class="modal">
+        <div class="modal-content modal-content-small">
+            <h2>SELECIONAR GRUPO</h2>
+            <div id="groupSelectorList"></div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script>
+        let products = [];
+        let groups = [];
+        let selectedColor = '#1F51FF';
+        let balanceType = 'toledo';
+        let fileContent = '';
+        let filePath = '';
+        let fileHandle = null;
+        let monitoringInterval = null;
+        let lastSync = null;
+        let visualConfig = {
+            logo: null,
+            displayTime: 5,
+            productsPerPage: 4
+        };
+        let currentProductIndex = 0;
+        let tvInterval = null;
+        let selectedProductIndex = -1;
+        let editingGroupIndex = -1;
+
+        function switchTab(tab, evt) {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+            document.getElementById(tab).classList.add('active');
+            evt.target.classList.add('active');
+        }
+
+        // Inicializar
+        loadData();
+        renderProducts();
+        startMonitoring();
+
+        // Configurar file input
+        document.getElementById('fileInput').addEventListener('change', handleFileSelect);
+
+        // ESC para sair do fullscreen
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                exitFullscreen();
+            }
+        });
+
+        // Fechar modal ao clicar fora
+        document.getElementById('groupSelectorModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeGroupSelector();
+            }
+        });
+
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            filePath = file.name;
+            fileHandle = file;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                fileContent = e.target.result;
+                parseFile(fileContent);
+                
+                updateSyncInfo();
+                document.getElementById('filePathText').textContent = filePath.toUpperCase();
+                
+                saveData();
+                renderProducts();
+            };
+            reader.readAsText(file);
+        }
+
+        function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                visualConfig.logo = e.target.result;
+                document.getElementById('logoPreview').innerHTML = `<img src="${e.target.result}" alt="Logo">`;
+                saveVisualConfig();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function saveVisualConfig() {
+            visualConfig.displayTime = parseInt(document.getElementById('displayTime').value);
+            visualConfig.productsPerPage = parseInt(document.getElementById('productsPerPage').value);
+            saveData();
+        }
+
+        function openGroupModal() {
+            editingGroupIndex = -1;
+            document.getElementById('groupModal').classList.add('active');
+            document.getElementById('groupModalTitle').textContent = 'ADICIONAR GRUPO';
+            document.getElementById('groupName').value = '';
+            document.getElementById('deleteGroupBtn').style.display = 'none';
+            selectedColor = '#1F51FF';
+            document.querySelectorAll('.color-option').forEach(o => o.classList.remove('selected'));
+            document.querySelector('.color-option[data-color="#1F51FF"]').classList.add('selected');
+            renderExistingGroups();
+        }
+
+        function closeGroupModal() {
+            document.getElementById('groupModal').classList.remove('active');
+            editingGroupIndex = -1;
+        }
+
+        function editGroup(index) {
+            editingGroupIndex = index;
+            const group = groups[index];
+            
+            document.getElementById('groupModal').classList.add('active');
+            document.getElementById('groupModalTitle').textContent = 'EDITAR GRUPO';
+            document.getElementById('groupName').value = group.name;
+            document.getElementById('deleteGroupBtn').style.display = 'block';
+            
+            selectedColor = group.color;
+            document.querySelectorAll('.color-option').forEach(o => o.classList.remove('selected'));
+            const colorOption = document.querySelector(`.color-option[data-color="${group.color}"]`);
+            if (colorOption) {
+                colorOption.classList.add('selected');
+            }
+            
+            renderExistingGroups();
+        }
+
+        function deleteGroup() {
+            if (editingGroupIndex < 0) return;
+            
+            if (confirm('TEM CERTEZA QUE DESEJA EXCLUIR ESTE GRUPO?')) {
+                const groupName = groups[editingGroupIndex].name;
+                
+                // Remover grupo dos produtos
+                products.forEach(p => {
+                    if (p.group === groupName) {
+                        p.group = '';
+                    }
+                });
+                
+                groups.splice(editingGroupIndex, 1);
+                saveData();
+                closeGroupModal();
+                renderProducts();
+            }
+        }
+
+        function openGroupSelector(index) {
+            selectedProductIndex = index;
+            const modal = document.getElementById('groupSelectorModal');
+            const list = document.getElementById('groupSelectorList');
+            
+            list.innerHTML = groups.map(g => `
+                <div class="group-item" style="border-color: ${g.color}; color: ${g.color}; background: ${g.color}15;" onclick="selectGroup('${g.name}')">
+                    ${g.name}
+                </div>
+            `).join('');
+            
+            modal.classList.add('active');
+        }
+
+        function closeGroupSelector() {
+            document.getElementById('groupSelectorModal').classList.remove('active');
+        }
+
+        function selectGroup(groupName) {
+            if (selectedProductIndex >= 0) {
+                products[selectedProductIndex].group = groupName;
+                saveData();
+                renderProducts();
+            }
+            closeGroupSelector();
+        }
+
+        function renderExistingGroups() {
+            const container = document.getElementById('existingGroups');
+            if (groups.length === 0) {
+                container.innerHTML = '<div style="color: #999; font-size: 0.9em;">NENHUM GRUPO CADASTRADO</div>';
+                return;
+            }
+
+            container.innerHTML = groups.map((g, i) => `
+                <span class="group-item" 
+                      style="border-color: ${g.color}; color: ${g.color};" 
+                      draggable="true"
+                      data-index="${i}"
+                      ondragstart="handleDragStart(event)"
+                      ondragover="handleDragOver(event)"
+                      ondrop="handleDrop(event)"
+                      ondragend="handleDragEnd(event)"
+                      onclick="editGroup(${i})">
+                    <span class="group-drag-handle">⋮⋮</span>${g.name}
+                </span>
+            `).join('');
+        }
+
+        let draggedIndex = null;
+
+        function handleDragStart(e) {
+            draggedIndex = parseInt(e.target.dataset.index);
+            e.target.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleDragOver(e) {
+            if (e.preventDefault) {
+                e.preventDefault();
+            }
+            e.dataTransfer.dropEffect = 'move';
+            return false;
+        }
+
+        function handleDrop(e) {
+            if (e.stopPropagation) {
+                e.stopPropagation();
+            }
+            
+            const dropIndex = parseInt(e.target.closest('.group-item').dataset.index);
+            
+            if (draggedIndex !== null && draggedIndex !== dropIndex) {
+                const draggedGroup = groups[draggedIndex];
+                groups.splice(draggedIndex, 1);
+                groups.splice(dropIndex, 0, draggedGroup);
+                saveData();
+                renderExistingGroups();
+            }
+            
+            return false;
+        }
+
+        function handleDragEnd(e) {
+            e.target.classList.remove('dragging');
+            draggedIndex = null;
+        }
+
+        function saveGroup() {
+            const name = document.getElementById('groupName').value.trim().toUpperCase();
+            if (!name) {
+                alert('DIGITE UM NOME PARA O GRUPO');
+                return;
+            }
+
+            if (editingGroupIndex >= 0) {
+                // Editando grupo existente
+                const oldName = groups[editingGroupIndex].name;
+                groups[editingGroupIndex] = { name, color: selectedColor };
+                
+                // Atualizar produtos com o nome antigo
+                products.forEach(p => {
+                    if (p.group === oldName) {
+                        p.group = name;
+                    }
+                });
+            } else {
+                // Novo grupo
+                groups.push({ name, color: selectedColor });
+            }
+            
+            saveData();
+            closeGroupModal();
+            renderProducts();
+        }
+
+        // Color picker
+        document.querySelectorAll('.color-option').forEach(opt => {
+            opt.addEventListener('click', function() {
+                document.querySelectorAll('.color-option').forEach(o => o.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedColor = this.dataset.color;
+            });
+        });
+
+        function renderProducts() {
+            const container = document.getElementById('productListContainer');
+            if (products.length === 0) {
+                container.innerHTML = '<div style="padding: 40px; text-align: center; color: #999;">NENHUM PRODUTO CADASTRADO. IMPORTE UM ARQUIVO NAS CONFIGURAÇÕES.</div>';
+                updateWarningBadge();
+                return;
+            }
+
+            container.innerHTML = products.map((p, i) => {
+                const group = groups.find(g => g.name === p.group);
+                return `
+                    <div class="list-item">
+                        <div><strong>${p.codigo}</strong></div>
+                        <div>${p.nome}</div>
+                        <div><input type="text" value="${p.nomeTv || p.nome}" onchange="updateNomeTv(${i}, this.value)" onblur="this.value = this.value || '${p.nome}'"></div>
+                        <div><strong>R$ ${p.preco}</strong></div>
+                        <div>
+                            ${group ? 
+                                `<span class="group-badge" style="background: ${group.color}" onclick="openGroupSelector(${i})">${group.name}</span>` : 
+                                `<span class="group-placeholder" onclick="openGroupSelector(${i})">+ ADICIONAR</span>`
+                            }
+                        </div>
+                        <div style="text-align: center;">
+                            <svg class="eye-icon ${p.exibirTv ? 'active' : 'inactive'}" onclick="toggleExibirTv(${i})" viewBox="0 0 24 24">
+                                <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+                            </svg>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            updateWarningBadge();
+        }
+
+        function updateWarningBadge() {
+            const hasProductsWithoutGroup = products.some(p => !p.group || p.group === '');
+            const badge = document.getElementById('warningBadge');
+            if (hasProductsWithoutGroup) {
+                badge.style.display = 'inline-flex';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+
+        function updateNomeTv(index, value) {
+            products[index].nomeTv = value.toUpperCase();
+            saveData();
+        }
+
+        function toggleExibirTv(index) {
+            products[index].exibirTv = !products[index].exibirTv;
+            saveData();
+            renderProducts();
+        }
+
+        function setBalanceType(type, evt) {
+            balanceType = type;
+            document.querySelectorAll('.balance-btn').forEach(b => b.classList.remove('active'));
+            evt.target.classList.add('active');
+            saveData();
+        }
+
+        function parseFile(content) {
+            const lines = content.split('\n').filter(line => line.trim());
+            const newProducts = [];
+
+            if (balanceType === 'toledo') {
+                lines.forEach(line => {
+                    if (line.length >= 21) {
+                        const codigo = line.substring(5, 11).trim();
+                        const precoStr = line.substring(11, 17).trim();
+                        const preco = (parseInt(precoStr) / 100).toFixed(2);
+                        const nome = line.substring(20).trim().toUpperCase();
+
+                        if (codigo && nome) {
+                            const existingIndex = products.findIndex(p => p.codigo === codigo);
+                            
+                            if (existingIndex >= 0) {
+                                newProducts.push({
+                                    ...products[existingIndex],
+                                    nome,
+                                    preco,
+                                    nomeTv: products[existingIndex].nomeTv || nome,
+                                    exibirTv: products[existingIndex].exibirTv !== undefined ? products[existingIndex].exibirTv : true
+                                });
+                            } else {
+                                newProducts.push({
+                                    codigo,
+                                    nome,
+                                    nomeTv: nome,
+                                    preco,
+                                    group: '',
+                                    exibirTv: true
+                                });
+                            }
+                        }
+                    }
+                });
+            }
+
+            products = newProducts;
+        }
+
+        function startMonitoring() {
+            monitoringInterval = setInterval(() => {
+                if (fileHandle) {
+                    checkFileChanges();
+                }
+            }, 60000);
+        }
+
+        async function checkFileChanges() {
+            if (!fileHandle) return;
+
+            try {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const newContent = e.target.result;
+                    if (newContent !== fileContent) {
+                        fileContent = newContent;
+                        parseFile(fileContent);
+                        updateSyncInfo();
+                        saveData();
+                        renderProducts();
+                        console.log('ARQUIVO ATUALIZADO:', new Date().toLocaleString());
+                    }
+                };
+                reader.readAsText(fileHandle);
+            } catch (error) {
+                console.log('ERRO AO VERIFICAR ARQUIVO:', error);
+            }
+        }
+
+        function updateSyncInfo() {
+            lastSync = new Date();
+            const formatted = lastSync.toLocaleString('pt-BR', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            document.getElementById('syncInfo').textContent = `ÚLTIMA SINCRONIZAÇÃO: ${formatted}`;
+            saveData();
+        }
+
+        function enterFullscreen() {
+            const visibleProducts = products.filter(p => p.exibirTv === true);
+            if (visibleProducts.length === 0) {
+                alert('NENHUM PRODUTO MARCADO PARA EXIBIÇÃO');
+                return;
+            }
+
+            document.getElementById('tvFullscreen').classList.add('active');
+            currentProductIndex = 0;
+            startTVDisplay();
+        }
+
+        function exitFullscreen() {
+            const fullscreen = document.getElementById('tvFullscreen');
+            fullscreen.classList.remove('active');
+            if (tvInterval) {
+                clearInterval(tvInterval);
+                tvInterval = null;
+            }
+        }
+
+        function startTVDisplay() {
+            displayTVPage();
+            
+            tvInterval = setInterval(() => {
+                displayTVPage();
+            }, visualConfig.displayTime * 1000);
+        }
+
+        function displayTVPage() {
+            const visibleProducts = products.filter(p => p.exibirTv === true);
+            
+            if (visibleProducts.length === 0) {
+                return;
+            }
+            
+            // Agrupar produtos por grupo MANTENDO A ORDEM e ORDENANDO ALFABETICAMENTE
+            const groupedProducts = [];
+            groups.forEach(group => {
+                const productsInGroup = visibleProducts
+                    .filter(p => p.group === group.name)
+                    .sort((a, b) => (a.nomeTv || a.nome).localeCompare(b.nomeTv || b.nome));
+                
+                if (productsInGroup.length > 0) {
+                    groupedProducts.push({
+                        name: group.name,
+                        color: group.color,
+                        products: productsInGroup
+                    });
+                }
+            });
+            
+            // Adicionar produtos sem grupo no final (também ordenados)
+            const noGroupProducts = visibleProducts
+                .filter(p => !p.group || p.group === '')
+                .sort((a, b) => (a.nomeTv || a.nome).localeCompare(b.nomeTv || b.nome));
+            
+            if (noGroupProducts.length > 0) {
+                groupedProducts.push({
+                    name: 'SEM GRUPO',
+                    color: '#1F51FF',
+                    products: noGroupProducts
+                });
+            }
+
+            if (groupedProducts.length === 0) {
+                return;
+            }
+
+            // Usar a configuração de produtos por página
+            const itemsPerPage = visualConfig.productsPerPage;
+
+            // Criar array de páginas para exibição
+            let allPages = [];
+            groupedProducts.forEach(group => {
+                const totalPages = Math.ceil(group.products.length / itemsPerPage);
+                for (let page = 0; page < totalPages; page++) {
+                    const startIndex = page * itemsPerPage;
+                    const pageProducts = group.products.slice(startIndex, startIndex + itemsPerPage);
+                    allPages.push({
+                        groupName: group.name,
+                        groupColor: group.color,
+                        products: pageProducts,
+                        productsCount: pageProducts.length
+                    });
+                }
+            });
+
+            // Pegar página atual
+            const currentPage = allPages[currentProductIndex % allPages.length];
+
+            // Calcular tamanho maximizando a fonte
+            const headerHeight = 110;
+            const contentPadding = 20;
+            const availableHeight = window.innerHeight - headerHeight - contentPadding;
+            const gapTotal = 0; // Sem espaçamento entre itens
+            const calculatedItemHeight = (availableHeight - gapTotal) / itemsPerPage;
+            
+            // Limitar altura máxima do item
+            const maxItemHeight = 350;
+            const itemHeight = Math.min(calculatedItemHeight, maxItemHeight);
+            
+            // Calcular fonte ocupando 95% da altura do item para máxima visualização
+            const maxFontSize = 320; // Fonte máxima de 320px
+            const calculatedFontSize = Math.floor(itemHeight * 0.95);
+            const fontSize = Math.min(calculatedFontSize, maxFontSize);
+            const separatorHeight = Math.floor(fontSize * 0.95);
+
+            // Montar HTML
+            const fullscreen = document.getElementById('tvFullscreen');
+            
+            let logoHtml = '';
+            if (visualConfig.logo) {
+                logoHtml = `<img src="${visualConfig.logo}" class="tv-logo" alt="Logo">`;
+            } else {
+                logoHtml = `<div style="font-size: 2em; color: ${currentPage.groupColor}; font-weight: 700;">XMÍDIA</div>`;
+            }
+
+            const productsHtml = currentPage.products.map(p => `
+                <div class="tv-product-item" style="height: ${itemHeight}px;">
+                    <div class="tv-price" style="color: ${currentPage.groupColor}; font-size: ${fontSize}px;">${p.preco.replace('.', ',')}</div>
+                    <div class="tv-separator" style="background: ${currentPage.groupColor}; height: ${separatorHeight}px;"></div>
+                    <div class="tv-name" style="font-size: ${fontSize}px;">${p.nomeTv || p.nome}</div>
+                </div>
+            `).join('');
+            
+            fullscreen.innerHTML = `
+                <div class="tv-header">
+                    ${logoHtml}
+                    <div class="tv-group" style="color: ${currentPage.groupColor}">${currentPage.groupName}</div>
+                </div>
+                <div class="tv-content">
+                    <div class="tv-product-list">
+                        ${productsHtml}
+                    </div>
+                </div>
+            `;
+
+            // Aplicar transição
+            setTimeout(() => {
+                const list = fullscreen.querySelector('.tv-product-list');
+                if (list) {
+                    list.classList.add('show');
+                }
+            }, 50);
+
+            currentProductIndex++;
+        }
+
+        function exportPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            doc.setFontSize(18);
+            doc.text('XMIDIA - LISTA DE PRODUTOS', 14, 20);
+            
+            let y = 35;
+            doc.setFontSize(10);
+            
+            const visibleProducts = products.filter(p => p.exibirTv === true);
+            
+            if (visibleProducts.length === 0) {
+                doc.text('NENHUM PRODUTO MARCADO PARA EXIBICAO', 14, y);
+            } else {
+                visibleProducts.forEach((p, i) => {
+                    if (y > 270) {
+                        doc.addPage();
+                        y = 20;
+                    }
+                    
+                    doc.text(`${p.codigo} - ${p.nome} - R$ ${p.preco}`, 14, y);
+                    y += 7;
+                });
+            }
+            
+            doc.save('produtos-xmidia.pdf');
+        }
+
+        function saveData() {
+            const data = {
+                products,
+                groups,
+                balanceType,
+                filePath,
+                lastSync: lastSync ? lastSync.toISOString() : null,
+                visualConfig
+            };
+            localStorage.setItem('xmidiaData', JSON.stringify(data));
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('xmidiaData');
+            if (saved) {
+                const data = JSON.parse(saved);
+                products = data.products || [];
+                groups = data.groups || [];
+                balanceType = data.balanceType || 'toledo';
+                filePath = data.filePath || '';
+                visualConfig = data.visualConfig || { logo: null, displayTime: 5, productsPerPage: 4 };
+                
+                if (data.lastSync) {
+                    lastSync = new Date(data.lastSync);
+                    const formatted = lastSync.toLocaleString('pt-BR', {
+                        day: '2-digit',
+                        month: '2-digit',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit'
+                    });
+                    document.getElementById('syncInfo').textContent = `ÚLTIMA SINCRONIZAÇÃO: ${formatted}`;
+                }
+                
+                if (filePath) {
+                    document.getElementById('filePathText').textContent = filePath.toUpperCase();
+                }
+                
+                if (balanceType === 'filizola') {
+                    document.querySelectorAll('.balance-btn').forEach(b => b.classList.remove('active'));
+                    document.querySelectorAll('.balance-btn')[1].classList.add('active');
+                }
+
+                document.getElementById('displayTime').value = visualConfig.displayTime;
+                document.getElementById('productsPerPage').value = visualConfig.productsPerPage;
+                
+                if (visualConfig.logo) {
+                    document.getElementById('logoPreview').innerHTML = `<img src="${visualConfig.logo}" alt="Logo">`;
+                }
+            }
+        }
+    </script>
+</body>
+</html>

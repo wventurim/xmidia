@@ -1,0 +1,10 @@
+{
+  "name": "xmidia",
+  "main": "index.html",
+  "window": {
+    "title": "XMÍDIA",
+    "width": 1400,
+    "height": 900,
+    "icon": "icon.png"
+  }
+}
